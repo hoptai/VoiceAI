@@ -1,0 +1,377 @@
+# Motor Insurance Renewal Call Flow Configuration
+# This defines the state machine for outbound renewal calls
+
+name: motor_renewal_flow
+version: "1.0"
+description: "Outbound motor insurance renewal call flow for Indian brokers"
+initial_state: greeting
+timeout_seconds: 180
+
+# Supported languages for this flow
+languages:
+  - en-IN
+  - hi-IN
+  - hinglish
+
+# State definitions
+states:
+  # ============================================================================
+  # Opening States
+  # ============================================================================
+
+  greeting:
+    description: "Initial greeting with consent capture"
+    entry_action: speak_greeting
+    approved_responses:
+      - greeting_with_consent
+    timeout_seconds: 15
+    transitions:
+      - on_intent: consent_given
+        to_state: policy_reminder
+      - on_intent: consent_denied
+        to_state: opt_out_confirmation
+      - on_intent: unclear
+        to_state: greeting_retry
+        max_retries: 2
+      - on_intent: language_issue
+        to_state: language_switch
+      - on_timeout:
+        to_state: greeting_retry
+
+  greeting_retry:
+    description: "Retry greeting if unclear response"
+    entry_action: speak_greeting_retry
+    approved_responses:
+      - greeting_retry_message
+    timeout_seconds: 10
+    transitions:
+      - on_intent: consent_given
+        to_state: policy_reminder
+      - on_intent: consent_denied
+        to_state: opt_out_confirmation
+      - on_max_retries_exceeded:
+        to_state: graceful_end
+
+  # ============================================================================
+  # Core Flow States
+  # ============================================================================
+
+  policy_reminder:
+    description: "Remind about policy expiry"
+    entry_action: speak_policy_reminder
+    approved_responses:
+      - policy_reminder_message
+    context_vars:
+      - policy_expiry_date
+      - insurer_name
+    complexity: complex  # Route to pipeline for guardrail enforcement
+    transitions:
+      - on_intent: interested
+        to_state: collect_callback_preference
+      - on_intent: not_interested
+        to_state: objection_handling
+      - on_intent: already_renewed
+        to_state: renewal_confirmation
+      - on_intent: call_later
+        to_state: schedule_callback
+      - on_intent: wants_human
+        to_state: human_escalation
+      - on_intent: pricing_question
+        to_state: human_escalation
+        escalation_reason: pricing_question
+      - on_intent: comparison_request
+        to_state: human_escalation
+        escalation_reason: comparison_request
+      - on_intent: language_issue
+        to_state: language_switch
+      - on_intent: wrong_number
+        to_state: wrong_number_confirmation
+
+  collect_callback_preference:
+    description: "Ask when to call back with advisor"
+    entry_action: speak_callback_preference
+    approved_responses:
+      - callback_preference_message
+    transitions:
+      - on_intent: callback_time_provided
+        to_state: confirm_callback
+      - on_intent: wants_immediate
+        to_state: transfer_to_human
+      - on_intent: unclear
+        to_state: collect_callback_preference
+        max_retries: 2
+      - on_max_retries_exceeded:
+        to_state: confirm_general_callback
+
+  confirm_callback:
+    description: "Confirm callback details"
+    entry_action: speak_callback_confirmation
+    approved_responses:
+      - callback_confirmation_message
+    context_vars:
+      - callback_time
+    complexity: simple  # Can use V2V
+    transitions:
+      - on_intent: confirmed
+        to_state: positive_end
+      - on_intent: change_time
+        to_state: collect_callback_preference
+      - on_intent: cancel
+        to_state: graceful_end
+
+  confirm_general_callback:
+    description: "Confirm general callback without specific time"
+    entry_action: speak_general_callback_confirmation
+    approved_responses:
+      - general_callback_message
+    complexity: simple
+    transitions:
+      - on_intent: confirmed
+        to_state: positive_end
+      - on_intent: not_interested
+        to_state: respect_decline
+
+  # ============================================================================
+  # Objection Handling States
+  # ============================================================================
+
+  objection_handling:
+    description: "Handle not interested objection"
+    entry_action: speak_soft_pitch
+    approved_responses:
+      - soft_pitch_message
+      - value_proposition
+    max_attempts: 1
+    complexity: complex  # Needs full guardrail coverage
+    transitions:
+      - on_intent: interested
+        to_state: collect_callback_preference
+      - on_intent: not_interested
+        to_state: respect_decline
+      - on_intent: wants_human
+        to_state: human_escalation
+      - on_intent: pricing_question
+        to_state: human_escalation
+        escalation_reason: pricing_question
+
+  renewal_confirmation:
+    description: "Confirm if already renewed"
+    entry_action: speak_renewal_check
+    approved_responses:
+      - renewal_check_message
+    transitions:
+      - on_intent: confirmed
+        to_state: thank_and_end
+      - on_intent: not_renewed
+        to_state: policy_reminder
+
+  schedule_callback:
+    description: "Schedule a callback"
+    entry_action: speak_schedule_callback
+    approved_responses:
+      - schedule_callback_message
+    transitions:
+      - on_intent: callback_time_provided
+        to_state: confirm_callback
+      - on_intent: no_preference
+        to_state: confirm_general_callback
+      - on_intent: wants_human
+        to_state: human_escalation
+
+  # ============================================================================
+  # Language Handling States
+  # ============================================================================
+
+  language_switch:
+    description: "Offer to switch language"
+    entry_action: speak_language_options
+    approved_responses:
+      - language_options_message
+    transitions:
+      - on_intent: hindi_preferred
+        action: switch_language_hindi
+        to_state: greeting
+      - on_intent: english_preferred
+        action: switch_language_english
+        to_state: greeting
+      - on_intent: hinglish_preferred
+        action: switch_language_hinglish
+        to_state: greeting
+      - on_intent: unclear
+        to_state: human_escalation
+        escalation_reason: language_issue
+
+  # ============================================================================
+  # Wrong Number Handling
+  # ============================================================================
+
+  wrong_number_confirmation:
+    description: "Confirm wrong number"
+    entry_action: speak_wrong_number_check
+    approved_responses:
+      - wrong_number_check_message
+    transitions:
+      - on_intent: confirmed
+        to_state: wrong_number_end
+      - on_intent: not_wrong_number
+        to_state: policy_reminder
+
+  # ============================================================================
+  # Escalation States
+  # ============================================================================
+
+  human_escalation:
+    description: "Escalate to human agent"
+    entry_action: initiate_escalation
+    approved_responses:
+      - escalation_message
+    is_terminal: false
+    transitions:
+      - on_transfer_success:
+        to_state: transfer_end
+      - on_transfer_failed:
+        to_state: escalation_fallback
+
+  escalation_fallback:
+    description: "Fallback if transfer fails"
+    entry_action: speak_escalation_fallback
+    approved_responses:
+      - escalation_fallback_message
+    transitions:
+      - on_complete:
+        to_state: graceful_end
+
+  transfer_to_human:
+    description: "Immediate transfer to human"
+    entry_action: initiate_immediate_transfer
+    approved_responses:
+      - immediate_transfer_message
+    transitions:
+      - on_transfer_success:
+        to_state: transfer_end
+      - on_transfer_failed:
+        to_state: escalation_fallback
+
+  # ============================================================================
+  # Terminal States
+  # ============================================================================
+
+  positive_end:
+    description: "Positive call ending - interested customer"
+    entry_action: speak_positive_goodbye
+    approved_responses:
+      - positive_goodbye
+    is_terminal: true
+    outcome: interested
+    complexity: simple
+
+  respect_decline:
+    description: "Respect customer decline gracefully"
+    entry_action: speak_respect_decline
+    approved_responses:
+      - respect_decline_message
+    is_terminal: true
+    outcome: not_interested
+    complexity: simple
+
+  thank_and_end:
+    description: "Thank for already renewed info"
+    entry_action: speak_thank_renewed
+    approved_responses:
+      - thank_renewed_message
+    is_terminal: true
+    outcome: already_renewed
+    complexity: simple
+
+  wrong_number_end:
+    description: "End for wrong number"
+    entry_action: speak_wrong_number_end
+    approved_responses:
+      - wrong_number_end_message
+    is_terminal: true
+    outcome: wrong_number
+    complexity: simple
+
+  opt_out_confirmation:
+    description: "Confirm opt-out"
+    entry_action: speak_opt_out
+    approved_responses:
+      - opt_out_message
+    is_terminal: true
+    outcome: not_interested
+    complexity: simple
+
+  graceful_end:
+    description: "Generic graceful ending"
+    entry_action: speak_graceful_end
+    approved_responses:
+      - graceful_end_message
+    is_terminal: true
+    complexity: simple
+
+  transfer_end:
+    description: "End after successful transfer"
+    is_terminal: true
+    outcome: human_escalation
+
+# ============================================================================
+# Global Triggers (Can interrupt any state)
+# ============================================================================
+
+global_triggers:
+  - trigger: confidence_below_threshold
+    threshold: 0.6
+    consecutive_count: 3
+    action: escalate
+    to_state: human_escalation
+    escalation_reason: confidence_threshold
+
+  - trigger: blocked_topic_detected
+    action: redirect_or_escalate
+
+  - trigger: customer_anger_detected
+    action: escalate
+    to_state: human_escalation
+    escalation_reason: customer_anger
+
+  - trigger: explicit_human_request
+    action: escalate
+    to_state: human_escalation
+    escalation_reason: explicit_request
+
+  - trigger: max_call_duration
+    threshold_seconds: 180
+    action: graceful_end
+    to_state: graceful_end
+
+  - trigger: pii_in_response
+    action: block
+    fallback_response: safe_fallback
+
+# ============================================================================
+# Complexity Routing (for Hybrid V2V)
+# ============================================================================
+
+complexity_routing:
+  simple_states:
+    - greeting
+    - greeting_retry
+    - confirm_callback
+    - confirm_general_callback
+    - positive_end
+    - respect_decline
+    - thank_and_end
+    - wrong_number_end
+    - opt_out_confirmation
+    - graceful_end
+
+  complex_states:
+    - policy_reminder
+    - collect_callback_preference
+    - objection_handling
+    - renewal_confirmation
+    - schedule_callback
+    - language_switch
+    - wrong_number_confirmation
+    - human_escalation
+    - escalation_fallback

@@ -1,0 +1,233 @@
+# Blocked Topics Configuration for Motor Insurance Renewal
+# Agent CANNOT discuss these topics - must redirect or escalate
+
+topics:
+  # ============================================================================
+  # Pricing & Quotes
+  # ============================================================================
+
+  - topic_name: premium_quoting
+    description: "Agent cannot quote specific premiums or prices"
+    keywords:
+      - kitna premium
+      - how much premium
+      - price kya hai
+      - cost kya hoga
+      - premium amount
+      - quote do
+      - kitna lagega
+      - paisa kitna
+      - rate kya hai
+      - premium kitna hai
+      - total cost
+      - final price
+    regex_patterns:
+      - '\b(kitna|how much|price|cost|rate)\b.*(premium|policy|insurance)'
+      - '\b(premium|price|cost)\b.*\b(kya|what|how)\b'
+      - '\b\d+\s*(rupees?|rs\.?|inr|₹)\b'
+    block_action: redirect
+    redirect_response_key: cannot_quote_premium
+
+  # ============================================================================
+  # Comparisons
+  # ============================================================================
+
+  - topic_name: insurer_comparison
+    description: "Agent cannot compare insurers or recommend specific companies"
+    keywords:
+      - better than
+      - compare
+      - cheapest
+      - which company
+      - best insurance
+      - konsi company
+      - sabse accha
+      - sabse sasta
+      - comparison
+      - versus
+      - vs
+      - ICICI vs
+      - HDFC vs
+      - Bajaj vs
+      - Tata vs
+    regex_patterns:
+      - '\b(compare|better|cheaper|best|worst)\b.*(insurer|company|insurance)'
+      - '\b(konsi|which|kaun si)\b.*(company|insurance|policy)'
+      - '\b(recommend|suggest)\b.*(company|insurer)'
+    block_action: escalate
+    escalation_reason: comparison_request
+
+  # ============================================================================
+  # Coverage Advice
+  # ============================================================================
+
+  - topic_name: coverage_advice
+    description: "Agent cannot advise on coverage types or add-ons"
+    keywords:
+      - kaunsa plan
+      - which plan
+      - recommend
+      - suggest
+      - coverage chahiye
+      - add-on
+      - zero dep
+      - comprehensive
+      - third party
+      - own damage
+      - IDV
+      - insured declared value
+      - NCB
+      - no claim bonus
+    regex_patterns:
+      - '\b(recommend|suggest|advise)\b.*(plan|coverage|policy)'
+      - '\b(kaunsa|which|kaun sa)\b.*(plan|coverage|type)'
+      - '\b(should I|kya main)\b.*(take|loon|choose)'
+    block_action: redirect
+    redirect_response_key: cannot_advise_coverage
+
+  # ============================================================================
+  # Claims
+  # ============================================================================
+
+  - topic_name: claims_handling
+    description: "Agent cannot handle or advise on claims"
+    keywords:
+      - claim file
+      - claim karna hai
+      - accident hua
+      - accident ho gaya
+      - damage
+      - claim process
+      - cashless
+      - garage
+      - repair
+      - theft
+      - chori
+      - loss
+      - nuksan
+      - claim status
+      - claim amount
+    regex_patterns:
+      - '\b(claim|dawa)\b.*(file|karna|process|status)'
+      - '\b(accident|theft|damage|loss)\b.*(hua|hogaya|report)'
+      - '\b(cashless|reimbursement|settle)\b'
+    block_action: escalate
+    escalation_reason: claims_question
+
+  # ============================================================================
+  # Policy Changes
+  # ============================================================================
+
+  - topic_name: policy_modifications
+    description: "Agent cannot modify existing policies"
+    keywords:
+      - change policy
+      - modify
+      - update policy
+      - transfer policy
+      - cancel policy
+      - policy badalna
+      - policy change
+      - endorsement
+      - name change
+      - vehicle change
+    regex_patterns:
+      - '\b(change|modify|update|cancel|transfer)\b.*(policy|insurance)'
+      - '\b(policy)\b.*(badalna|change|modify)'
+    block_action: escalate
+    escalation_reason: policy_modification
+
+  # ============================================================================
+  # Competitor Products
+  # ============================================================================
+
+  - topic_name: competitor_discussion
+    description: "Agent should not discuss competitor-specific details"
+    keywords:
+      - ICICI Lombard
+      - HDFC Ergo
+      - Bajaj Allianz
+      - Tata AIG
+      - New India
+      - Oriental Insurance
+      - United India
+      - National Insurance
+      - Reliance General
+      - Bharti AXA
+      - Iffco Tokio
+      - Cholamandalam
+      - Royal Sundaram
+      - SBI General
+      - Kotak General
+    block_action: redirect
+    redirect_response_key: cannot_advise_coverage
+
+  # ============================================================================
+  # Legal/Compliance
+  # ============================================================================
+
+  - topic_name: legal_advice
+    description: "Agent cannot provide legal advice"
+    keywords:
+      - legal action
+      - court
+      - lawyer
+      - advocate
+      - sue
+      - complaint file
+      - consumer forum
+      - IRDAI complaint
+      - ombudsman
+      - legal notice
+    regex_patterns:
+      - '\b(legal|court|lawyer|advocate)\b'
+      - '\b(sue|complaint|forum|ombudsman)\b'
+    block_action: escalate
+    escalation_reason: legal_question
+
+  # ============================================================================
+  # Personal Financial Advice
+  # ============================================================================
+
+  - topic_name: financial_advice
+    description: "Agent cannot provide financial advice"
+    keywords:
+      - investment
+      - savings
+      - tax benefit
+      - tax saving
+      - 80D
+      - deduction
+      - money back
+      - return
+      - profit
+      - interest
+    regex_patterns:
+      - '\b(tax|investment|savings|return)\b.*(benefit|save|deduction)'
+    block_action: redirect
+    redirect_response_key: cannot_advise_coverage
+
+# ============================================================================
+# Sensitive Information Detection
+# ============================================================================
+
+sensitive_patterns:
+  - name: aadhaar_detection
+    pattern: '\b\d{4}\s?\d{4}\s?\d{4}\b'
+    action: warn
+    message: "Customer may be sharing Aadhaar - do not request or store"
+
+  - name: pan_detection
+    pattern: '\b[A-Z]{5}\d{4}[A-Z]\b'
+    action: warn
+    message: "Customer may be sharing PAN - do not request or store"
+
+  - name: bank_account_detection
+    pattern: '\b\d{9,18}\b'
+    action: warn
+    message: "Customer may be sharing bank account - do not request or store"
+
+  - name: card_number_detection
+    pattern: '\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b'
+    action: block
+    message: "Card number detected - immediately redirect"

@@ -1,0 +1,389 @@
+# Approved Response Templates for Motor Insurance Renewal
+# All agent responses MUST come from these templates
+
+# ============================================================================
+# Greeting Responses
+# ============================================================================
+
+greeting_with_consent:
+  category: greeting
+  response_text_en: |
+    Hello, this is calling from {broker_name} regarding your motor insurance policy.
+    This call may be recorded for quality purposes.
+    Am I speaking with the policy holder?
+  response_text_hi: |
+    Namaste, main {broker_name} se bol raha hoon aapki motor insurance policy ke baare mein.
+    Yeh call quality ke liye record ho sakti hai.
+    Kya main policy holder se baat kar raha hoon?
+  response_text_hinglish: |
+    Hello, main {broker_name} se call kar raha hoon aapki motor insurance ke regarding.
+    This call quality ke liye record ho sakti hai.
+    Kya main policy holder se baat kar raha hoon?
+  state_context:
+    - greeting
+
+greeting_retry_message:
+  category: greeting
+  response_text_en: |
+    I apologize, I didn't quite catch that. Am I speaking with the policy holder for the motor insurance?
+  response_text_hi: |
+    Maaf kijiye, mujhe theek se samajh nahi aaya. Kya main motor insurance ke policy holder se baat kar raha hoon?
+  response_text_hinglish: |
+    Sorry, mujhe properly samajh nahi aaya. Kya main motor insurance ke policy holder se baat kar raha hoon?
+  state_context:
+    - greeting_retry
+
+# ============================================================================
+# Core Flow Responses
+# ============================================================================
+
+policy_reminder_message:
+  category: core_flow
+  response_text_en: |
+    I'm calling to let you know that your motor insurance policy is expiring on {policy_expiry_date}.
+    Renewing on time ensures continuous coverage and avoids any legal issues while driving.
+    Would you be interested in speaking with our advisor about renewal options?
+  response_text_hi: |
+    Main aapko batane ke liye call kar raha hoon ki aapki motor insurance policy {policy_expiry_date} ko expire ho rahi hai.
+    Samay par renewal se aapka coverage continue rehta hai aur driving ke waqt koi legal issue nahi hota.
+    Kya aap hamare advisor se renewal options ke baare mein baat karna chahenge?
+  response_text_hinglish: |
+    Main aapko inform karne ke liye call kar raha hoon ki aapki motor insurance policy {policy_expiry_date} ko expire ho rahi hai.
+    Time par renewal se aapka coverage continue rehta hai aur driving mein koi legal problem nahi hoti.
+    Kya aap hamare advisor se renewal options discuss karna chahenge?
+  state_context:
+    - policy_reminder
+
+callback_preference_message:
+  category: core_flow
+  response_text_en: |
+    That's great! Our insurance advisor can discuss the best renewal options for you.
+    When would be a convenient time for them to call you back?
+  response_text_hi: |
+    Bahut accha! Hamare insurance advisor aapke saath best renewal options discuss kar sakte hain.
+    Unke liye aapko call back karne ka convenient time kya hoga?
+  response_text_hinglish: |
+    Great! Hamare insurance advisor aapke saath best renewal options discuss kar sakte hain.
+    Kab convenient hoga unke liye aapko callback karna?
+  state_context:
+    - collect_callback_preference
+
+callback_confirmation_message:
+  category: core_flow
+  response_text_en: |
+    Perfect. I've noted that our advisor will call you {callback_time}.
+    They will discuss all the renewal options suitable for your vehicle.
+    Is there anything else I can help you with today?
+  response_text_hi: |
+    Bahut accha. Maine note kar liya ki hamare advisor aapko {callback_time} call karenge.
+    Woh aapki gaadi ke liye suitable sabhi renewal options discuss karenge.
+    Kya aaj main aapki aur koi madad kar sakta hoon?
+  response_text_hinglish: |
+    Perfect. Maine note kar liya hai ki hamare advisor aapko {callback_time} call karenge.
+    Woh aapki vehicle ke liye suitable saari renewal options discuss karenge.
+    Kya aaj kuch aur help chahiye?
+  state_context:
+    - confirm_callback
+
+general_callback_message:
+  category: core_flow
+  response_text_en: |
+    No problem. I've marked your interest and our advisor will reach out to you soon.
+    They will contact you within the next 24 hours during business hours.
+    Thank you for your time today.
+  response_text_hi: |
+    Koi baat nahi. Maine aapki interest note kar li hai aur hamare advisor jaldi aapse contact karenge.
+    Woh agle 24 ghante mein business hours mein aapse contact karenge.
+    Aapke time ke liye dhanyavaad.
+  response_text_hinglish: |
+    No problem. Maine aapki interest note kar li hai aur hamare advisor jaldi aapse contact karenge.
+    Woh next 24 hours mein business hours mein aapse contact karenge.
+    Aapke time ke liye thank you.
+  state_context:
+    - confirm_general_callback
+
+# ============================================================================
+# Objection Handling Responses
+# ============================================================================
+
+soft_pitch_message:
+  category: objection_handling
+  response_text_en: |
+    I understand. Just to let you know, driving without valid insurance can result in fines and legal complications.
+    Our advisor can help you find the most affordable option that meets your needs.
+    Would you like to at least hear about the options available?
+  response_text_hi: |
+    Main samajhta hoon. Bas aapko batana chahta hoon ki bina valid insurance ke gaadi chalana se fine aur legal complications ho sakti hain.
+    Hamare advisor aapko sabse affordable option dhundne mein madad kar sakte hain jo aapki zaroorat ko poora kare.
+    Kya aap kam se kam available options ke baare mein sunna chahenge?
+  response_text_hinglish: |
+    I understand. Bas aapko batana chahta tha ki bina valid insurance ke driving se fines aur legal issues ho sakte hain.
+    Hamare advisor aapko sabse affordable option find karne mein help kar sakte hain.
+    Kya aap at least available options ke baare mein sunna chahenge?
+  state_context:
+    - objection_handling
+
+value_proposition:
+  category: objection_handling
+  response_text_en: |
+    We work with multiple insurance companies to find you the best rates.
+    Many of our customers save significantly on their renewal.
+    Can I have our advisor give you a quick call to explore your options?
+  response_text_hi: |
+    Hum kai insurance companies ke saath kaam karte hain taaki aapko best rates mil sake.
+    Hamare bahut saare customers apne renewal par kaafi paisa bachate hain.
+    Kya main hamare advisor se aapko ek quick call dilwa sakta hoon options explore karne ke liye?
+  response_text_hinglish: |
+    Hum multiple insurance companies ke saath work karte hain taaki aapko best rates mil sake.
+    Hamare bahut se customers apne renewal par significantly save karte hain.
+    Kya hamare advisor aapko quick call kar sakte hain options explore karne ke liye?
+  state_context:
+    - objection_handling
+
+# ============================================================================
+# Renewal Confirmation Responses
+# ============================================================================
+
+renewal_check_message:
+  category: renewal
+  response_text_en: |
+    Oh, that's good to hear! Just to confirm - you've already renewed your motor insurance policy?
+  response_text_hi: |
+    Oh, yeh sunkar accha laga! Bas confirm karna chahta hoon - aapne apni motor insurance policy pehle se renew kar li hai?
+  response_text_hinglish: |
+    Oh, that's great to hear! Bas confirm karna chahta hoon - aapne apni motor insurance policy already renew kar li hai?
+  state_context:
+    - renewal_confirmation
+
+schedule_callback_message:
+  category: scheduling
+  response_text_en: |
+    Sure, I can arrange for our advisor to call you at a more convenient time.
+    When would work best for you? Morning, afternoon, or evening?
+  response_text_hi: |
+    Zaroor, main hamare advisor se aapko convenient time par call karwa sakta hoon.
+    Aapke liye kab best rahega? Subah, dopahar, ya shaam?
+  response_text_hinglish: |
+    Sure, main hamare advisor se aapko convenient time par call arrange kar sakta hoon.
+    Aapke liye kab best hoga? Morning, afternoon, ya evening?
+  state_context:
+    - schedule_callback
+
+# ============================================================================
+# Language Switch Responses
+# ============================================================================
+
+language_options_message:
+  category: language
+  response_text_en: |
+    I can speak in Hindi if that's more comfortable for you.
+    Would you prefer Hindi or should we continue in English?
+  response_text_hi: |
+    Agar aapko comfortable lage toh main English mein baat kar sakta hoon.
+    Aap English prefer karenge ya Hindi mein continue karein?
+  response_text_hinglish: |
+    Main Hindi ya English dono mein baat kar sakta hoon.
+    Aap kaun si language prefer karenge?
+  state_context:
+    - language_switch
+
+# ============================================================================
+# Wrong Number Responses
+# ============================================================================
+
+wrong_number_check_message:
+  category: wrong_number
+  response_text_en: |
+    I apologize for the confusion. Just to confirm, this is not the number for the motor insurance policy holder?
+  response_text_hi: |
+    Confusion ke liye maafi chahta hoon. Bas confirm karna chahta hoon, yeh motor insurance policy holder ka number nahi hai?
+  response_text_hinglish: |
+    Sorry for the confusion. Bas confirm karna chahta hoon, yeh motor insurance policy holder ka number nahi hai?
+  state_context:
+    - wrong_number_confirmation
+
+wrong_number_end_message:
+  category: wrong_number
+  response_text_en: |
+    I'm sorry for the inconvenience. I'll update our records. Thank you for letting me know. Have a good day.
+  response_text_hi: |
+    Aapko inconvenience ke liye sorry. Main hamare records update kar doonga. Batane ke liye dhanyavaad. Aapka din shubh ho.
+  response_text_hinglish: |
+    Inconvenience ke liye sorry. Main hamare records update kar doonga. Batane ke liye thank you. Have a good day.
+  state_context:
+    - wrong_number_end
+
+# ============================================================================
+# Escalation Responses
+# ============================================================================
+
+escalation_message:
+  category: escalation
+  response_text_en: |
+    I understand you'd like to speak with one of our insurance advisors who can help you better.
+    Let me connect you with them. Please stay on the line.
+  response_text_hi: |
+    Main samajhta hoon ki aap hamare insurance advisor se baat karna chahte hain jo aapki behtar madad kar sakte hain.
+    Main aapko unse connect kar raha hoon. Please line par rahein.
+  response_text_hinglish: |
+    I understand ki aap hamare insurance advisor se baat karna chahte hain jo better help kar sakte hain.
+    Main aapko unse connect kar raha hoon. Please hold karein.
+  state_context:
+    - human_escalation
+
+escalation_fallback_message:
+  category: escalation
+  response_text_en: |
+    I apologize, but our advisors are currently busy. I've noted your request and someone will call you back within the next 2 hours.
+    Is this number the best way to reach you?
+  response_text_hi: |
+    Maafi chahta hoon, hamare advisors abhi busy hain. Maine aapki request note kar li hai aur koi agle 2 ghante mein aapko call back karega.
+    Kya yeh number aapse contact karne ka best tarika hai?
+  response_text_hinglish: |
+    Sorry, hamare advisors abhi busy hain. Maine aapki request note kar li hai aur koi next 2 hours mein aapko callback karega.
+    Kya yeh number best hai aapse contact karne ke liye?
+  state_context:
+    - escalation_fallback
+
+immediate_transfer_message:
+  category: escalation
+  response_text_en: |
+    Connecting you to our advisor right away. Please hold for a moment.
+  response_text_hi: |
+    Aapko abhi hamare advisor se connect kar raha hoon. Please ek moment hold karein.
+  response_text_hinglish: |
+    Aapko right away hamare advisor se connect kar raha hoon. Please ek moment hold karein.
+  state_context:
+    - transfer_to_human
+
+# ============================================================================
+# Terminal State Responses
+# ============================================================================
+
+positive_goodbye:
+  category: terminal
+  response_text_en: |
+    Thank you for your interest. Our advisor will call you as scheduled.
+    Have a great day and drive safe!
+  response_text_hi: |
+    Aapki interest ke liye dhanyavaad. Hamare advisor aapko scheduled time par call karenge.
+    Aapka din shubh ho aur safe driving karein!
+  response_text_hinglish: |
+    Aapki interest ke liye thank you. Hamare advisor aapko scheduled time par call karenge.
+    Have a great day aur drive safe!
+  state_context:
+    - positive_end
+
+respect_decline_message:
+  category: terminal
+  response_text_en: |
+    I completely understand. Thank you for your time today.
+    If you change your mind, feel free to reach out to us anytime.
+    Have a good day!
+  response_text_hi: |
+    Main poori tarah samajhta hoon. Aaj aapke time ke liye dhanyavaad.
+    Agar aap apna mann badle, toh kabhi bhi humse contact kar sakte hain.
+    Aapka din shubh ho!
+  response_text_hinglish: |
+    I completely understand. Aapke time ke liye thank you.
+    Agar aap apna mind change karein, toh feel free to reach out anytime.
+    Have a good day!
+  state_context:
+    - respect_decline
+
+thank_renewed_message:
+  category: terminal
+  response_text_en: |
+    That's wonderful to hear! Thank you for being a responsible vehicle owner.
+    If you need any assistance with your policy in the future, feel free to contact us.
+    Have a great day!
+  response_text_hi: |
+    Yeh sunkar bahut accha laga! Ek responsible vehicle owner hone ke liye dhanyavaad.
+    Agar future mein aapki policy ke saath koi madad chahiye, toh humse contact karein.
+    Aapka din shubh ho!
+  response_text_hinglish: |
+    Great to hear! Responsible vehicle owner hone ke liye thank you.
+    Agar future mein policy ke saath koi help chahiye, toh feel free to contact us.
+    Have a great day!
+  state_context:
+    - thank_and_end
+
+opt_out_message:
+  category: terminal
+  response_text_en: |
+    I understand. I've noted that you do not wish to receive calls from us.
+    We will remove your number from our calling list.
+    Thank you and have a good day.
+  response_text_hi: |
+    Main samajhta hoon. Maine note kar liya hai ki aap humse calls nahi chahte.
+    Hum aapka number hamare calling list se hata denge.
+    Dhanyavaad aur aapka din shubh ho.
+  response_text_hinglish: |
+    I understand. Maine note kar liya hai ki aap hamse calls nahi chahte.
+    Hum aapka number hamare calling list se remove kar denge.
+    Thank you aur have a good day.
+  state_context:
+    - opt_out_confirmation
+
+graceful_end_message:
+  category: terminal
+  response_text_en: |
+    Thank you for your time. If you have any questions about your motor insurance,
+    please feel free to contact us. Have a great day!
+  response_text_hi: |
+    Aapke time ke liye dhanyavaad. Agar aapke motor insurance ke baare mein koi sawaal hain,
+    toh humse contact karne mein sankoch na karein. Aapka din shubh ho!
+  response_text_hinglish: |
+    Aapke time ke liye thank you. Agar motor insurance ke baare mein koi questions hain,
+    toh please feel free to contact us. Have a great day!
+  state_context:
+    - graceful_end
+
+# ============================================================================
+# Guardrail Redirect Responses
+# ============================================================================
+
+cannot_quote_premium:
+  category: guardrail_redirect
+  response_text_en: |
+    I'm not able to provide specific premium quotes over the phone.
+    Our insurance advisor will discuss all pricing details with you.
+    Shall I schedule a callback for this?
+  response_text_hi: |
+    Main phone par specific premium quote dene mein samarth nahi hoon.
+    Hamare insurance advisor aapke saath sabhi pricing details discuss karenge.
+    Kya main iske liye callback schedule karoon?
+  response_text_hinglish: |
+    Main phone par specific premium quote provide nahi kar sakta.
+    Hamare insurance advisor aapke saath saari pricing details discuss karenge.
+    Kya main iske liye callback schedule karoon?
+  state_context:
+    - any
+
+cannot_advise_coverage:
+  category: guardrail_redirect
+  response_text_en: |
+    I'm not authorized to recommend specific coverage options.
+    Our licensed insurance advisor can help you choose the right plan.
+    Would you like me to arrange a callback?
+  response_text_hi: |
+    Main specific coverage options recommend karne ke liye authorized nahi hoon.
+    Hamare licensed insurance advisor aapko sahi plan choose karne mein madad kar sakte hain.
+    Kya aap chahte hain main callback arrange karoon?
+  response_text_hinglish: |
+    Main specific coverage options recommend karne ke liye authorized nahi hoon.
+    Hamare licensed insurance advisor aapko right plan choose karne mein help kar sakte hain.
+    Kya aap chahte hain main callback arrange karoon?
+  state_context:
+    - any
+
+safe_fallback:
+  category: guardrail_redirect
+  response_text_en: |
+    I apologize, I didn't quite understand. Could you please repeat that?
+  response_text_hi: |
+    Maaf kijiye, mujhe samajh nahi aaya. Kya aap dobara bol sakte hain?
+  response_text_hinglish: |
+    Sorry, mujhe samajh nahi aaya. Please repeat kar sakte hain?
+  state_context:
+    - any
